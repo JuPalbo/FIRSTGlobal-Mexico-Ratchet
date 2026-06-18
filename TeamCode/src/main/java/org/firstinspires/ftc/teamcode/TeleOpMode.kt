@@ -1,7 +1,11 @@
 package org.firstinspires.ftc.teamcode
 
+import com.qualcomm.robotcore.hardware.IMU
+import com.qualcomm.robotcore.hardware.ImuOrientationOnRobot
 import com.seattlesolvers.solverslib.command.CommandOpMode
 import com.seattlesolvers.solverslib.gamepad.GamepadEx
+import com.seattlesolvers.solverslib.hardware.RevIMU
+import org.firstinspires.ftc.ftccommon.internal.manualcontrol.parameters.ImuParameters
 import org.firstinspires.ftc.teamcode.utils.Alliance
 
 open class TeleOpMode(val alliance: Alliance): CommandOpMode() {

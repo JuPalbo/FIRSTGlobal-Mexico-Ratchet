@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.utils
 
+import com.bylazar.field.Line
 import kotlin.math.PI
     // -------------------- DISTANCE --------------------
 
@@ -65,6 +66,12 @@ import kotlin.math.PI
         operator fun div(factor: Double) = LinearVelocity(mps / factor)
     }
 
+    fun LinearVelocity.toAngularVelocity(radius: Distance): AngularVelocity {
+        val angularVelocityRadPerSec = this.mps.div(radius.meters)
+
+        return AngularVelocity.fromRadPerSec(angularVelocityRadPerSec)
+    }
+
     // -------------------- ANGULAR VELOCITY --------------------
 
     data class AngularVelocity(val rotPerSec: Double) {
@@ -88,6 +95,12 @@ import kotlin.math.PI
         operator fun minus(other: AngularVelocity) = AngularVelocity(rotPerSec - other.rotPerSec)
         operator fun times(factor: Double) = AngularVelocity(rotPerSec * factor)
         operator fun div(factor: Double) = AngularVelocity(rotPerSec / factor)
+    }
+
+    fun AngularVelocity.toLinearVelocity(radius: Distance): LinearVelocity {
+        val linearVelocityMetersPerSecond = this.radPerSec * radius.meters
+
+        return LinearVelocity.fromMps(linearVelocityMetersPerSecond)
     }
 
     // -------------------- MASS --------------------

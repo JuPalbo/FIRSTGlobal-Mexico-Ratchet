@@ -1,19 +1,18 @@
 package org.firstinspires.ftc.teamcode
 
 import com.qualcomm.robotcore.hardware.HardwareMap
-import com.seattlesolvers.solverslib.command.InstantCommand
 import com.seattlesolvers.solverslib.command.Robot
 import com.seattlesolvers.solverslib.gamepad.GamepadEx
-import org.firstinspires.ftc.teamcode.subsystems.SimpleMotorSubsystem
+import org.firstinspires.ftc.teamcode.subsystems.gyroscope.RevHubImu
+import org.firstinspires.ftc.teamcode.subsystems.tankdrive.TankDrive
 import org.firstinspires.ftc.teamcode.utils.Alliance
-import org.firstinspires.ftc.teamcode.utils.a
-import org.firstinspires.ftc.teamcode.utils.onFalse
-import org.firstinspires.ftc.teamcode.utils.onTrue
+import org.firstinspires.ftc.teamcode.utils.Angle
 
 class Robot(private val alliance: Alliance, private val hardwareMap: HardwareMap, private val controller: GamepadEx): Robot() {
 
     /* Declare your subsystems here */
-    private lateinit var sampleMotor: SimpleMotorSubsystem
+    private lateinit var imu: RevHubImu
+    private lateinit var drive: TankDrive
 
     /* Call the subsystemInitialization method, done in class init */
     init {
@@ -22,14 +21,16 @@ class Robot(private val alliance: Alliance, private val hardwareMap: HardwareMap
 
     /* Initialize your subsystems here */
     fun subsystemInitialization() {
-        sampleMotor = SimpleMotorSubsystem(hardwareMap)
+        imu = RevHubImu(hardwareMap)
+        drive = TankDrive(hardwareMap, imu.getYaw())
     }
 
-    /* Initialize your teleop controller commands here */
+    /* Initialize your teleop controller commands here, set Chassis alliance */
     fun initTeleOp() {
-        controller.a()
-            .onTrue(InstantCommand({ sampleMotor.enableMotor() }))
-            .onFalse(InstantCommand({ sampleMotor.disableMotor() }))
+        drive.defaultCommand = drive.arcadeDriveCommand(
+            { controller.leftY },
+            { controller.rightX }
+        )
     }
 
     /* Initialize your auto commands here, set chassis alliance and starting pose */
