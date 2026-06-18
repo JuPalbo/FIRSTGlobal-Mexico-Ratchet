@@ -17,6 +17,11 @@ import kotlin.math.PI
         val cm: Double get() = meters * 100.0
         val inches: Double get() = meters / 0.0254
 
+        fun toAngle(radius: Distance): Angle {
+            val angle = Angle.fromRadians(this.meters / radius.meters)
+            return angle
+        }
+
         operator fun plus(other: Distance) = Distance(meters + other.meters)
         operator fun minus(other: Distance) = Distance(meters - other.meters)
         operator fun times(factor: Double) = Distance(meters * factor)
@@ -37,6 +42,11 @@ import kotlin.math.PI
 
         val degrees: Double get() = rotations * 360.0
         val radians: Double get() = rotations * 2.0 * PI
+
+        fun toDistance(radius: Distance): Distance {
+            val distance = Distance.fromMeters(radius.meters * this.radians)
+            return distance
+        }
 
         operator fun plus(other: Angle) = Angle(rotations + other.rotations)
         operator fun minus(other: Angle) = Angle(rotations - other.rotations)
@@ -60,16 +70,15 @@ import kotlin.math.PI
         val inps: Double get() = mps / 0.0254
         val mpsVal: Double get() = mps
 
+        fun toAngularVelocity(radius: Distance): AngularVelocity {
+            val angularVelocityRadPerSec = this.mps.div(radius.meters)
+            return AngularVelocity.fromRadPerSec(angularVelocityRadPerSec)
+        }
+
         operator fun plus(other: LinearVelocity) = LinearVelocity(mps + other.mps)
         operator fun minus(other: LinearVelocity) = LinearVelocity(mps - other.mps)
         operator fun times(factor: Double) = LinearVelocity(mps * factor)
         operator fun div(factor: Double) = LinearVelocity(mps / factor)
-    }
-
-    fun LinearVelocity.toAngularVelocity(radius: Distance): AngularVelocity {
-        val angularVelocityRadPerSec = this.mps.div(radius.meters)
-
-        return AngularVelocity.fromRadPerSec(angularVelocityRadPerSec)
     }
 
     // -------------------- ANGULAR VELOCITY --------------------
@@ -91,16 +100,15 @@ import kotlin.math.PI
         val rpm: Double get() = rotPerSec * 60.0
         val rps: Double get() = rotPerSec
 
+        fun toLinearVelocity(radius: Distance): LinearVelocity {
+            val linearVelocityMetersPerSecond = this.radPerSec * radius.meters
+            return LinearVelocity.fromMps(linearVelocityMetersPerSecond)
+        }
+
         operator fun plus(other: AngularVelocity) = AngularVelocity(rotPerSec + other.rotPerSec)
         operator fun minus(other: AngularVelocity) = AngularVelocity(rotPerSec - other.rotPerSec)
         operator fun times(factor: Double) = AngularVelocity(rotPerSec * factor)
         operator fun div(factor: Double) = AngularVelocity(rotPerSec / factor)
-    }
-
-    fun AngularVelocity.toLinearVelocity(radius: Distance): LinearVelocity {
-        val linearVelocityMetersPerSecond = this.radPerSec * radius.meters
-
-        return LinearVelocity.fromMps(linearVelocityMetersPerSecond)
     }
 
     // -------------------- MASS --------------------

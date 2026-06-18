@@ -17,23 +17,28 @@ object TankDriveConstants {
     }
 
     object PhysicalCharacteristics {
+        // Real value
         const val GEAR_RATIO = 12.0
+        // Real value
         const val COUNTS_PER_REV = 28.0
-        // Measure the sets of wheels distance
+        // TODO Measure the distance between the sets of wheels
         val TRACK_WIDTH = Distance.fromMeters(1.0)
+        // Real value
         val WHEEL_RADIUS = Distance.fromInches((3.0 + (5.0/8.0)) / 2)
-
+        // Real value
         val MAX_MOTOR_VELOCITY = AngularVelocity.fromRpm(6000.0 / 12.0)
-        val MIN_MOTOR_VELOCITY = AngularVelocity.fromRpm((6000.0 / 12.0).unaryMinus())
-
+        // Real value
+        val MIN_MOTOR_VELOCITY = AngularVelocity.fromRpm(MAX_MOTOR_VELOCITY.rpm.unaryMinus())
+        // Real value
         val LINEAR_VELOCITY = LinearVelocity(MAX_MOTOR_VELOCITY.radPerSec * WHEEL_RADIUS.meters)
+        // Real value
         val ANGULAR_VELOCITY = AngularVelocity(LINEAR_VELOCITY.mps / WHEEL_RADIUS.meters)
     }
 
     @Configurable
     object Tunables {
         @JvmField
-        var leftDriveCoefficients = PIDCoefficients(0.1, 0.0, 0.0)
+        var leftDriveCoefficients = PIDCoefficients(0.05, 0.0, 0.0)
         @JvmField
         var leftDriveFeedForward = SimpleMotorFeedforward(0.0, 0.1, 0.0)
         @JvmField
