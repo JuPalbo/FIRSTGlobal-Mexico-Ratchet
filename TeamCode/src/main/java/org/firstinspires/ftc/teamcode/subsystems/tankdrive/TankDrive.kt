@@ -5,6 +5,7 @@ import androidx.core.util.Supplier
 import com.qualcomm.robotcore.hardware.HardwareMap
 
 import com.seattlesolvers.solverslib.command.Command
+import com.seattlesolvers.solverslib.command.InstantCommand
 import com.seattlesolvers.solverslib.command.RunCommand
 import com.seattlesolvers.solverslib.command.SubsystemBase
 import com.seattlesolvers.solverslib.geometry.Pose2d
@@ -14,20 +15,21 @@ import com.seattlesolvers.solverslib.hardware.motors.MotorEx
 import com.seattlesolvers.solverslib.kinematics.wpilibkinematics.ChassisSpeeds
 import com.seattlesolvers.solverslib.kinematics.wpilibkinematics.DifferentialDriveKinematics
 import com.seattlesolvers.solverslib.kinematics.wpilibkinematics.DifferentialDriveOdometry
+import com.seattlesolvers.solverslib.kinematics.wpilibkinematics.DifferentialDriveWheelSpeeds
 
 import org.firstinspires.ftc.teamcode.utils.Angle
 import org.firstinspires.ftc.teamcode.utils.LinearVelocity
 import org.firstinspires.ftc.teamcode.subsystems.tankdrive.TankDriveConstants.PhysicalCharacteristics.MIN_MOTOR_VELOCITY
 import org.firstinspires.ftc.teamcode.subsystems.tankdrive.TankDriveConstants.PhysicalCharacteristics.MAX_MOTOR_VELOCITY
+import org.firstinspires.ftc.teamcode.utils.AngularVelocity
 import org.firstinspires.ftc.teamcode.utils.Distance
-import org.firstinspires.ftc.teamcode.utils.extensions.setVelocityCoefficients
-import org.firstinspires.ftc.teamcode.utils.extensions.setVelocityFeedforward
+import org.firstinspires.ftc.teamcode.utils.constants.RobotConstants.Telemetry.pTelemetry
 
 class TankDrive(private val hardwareMap: HardwareMap, private val rotationSupplier: Supplier<Angle>, startingPose: Pose2d): SubsystemBase() {
 
     // ------ Motor Declaration ------ //
-    private lateinit var rightMotor: MotorEx
-    private lateinit var leftMotor: MotorEx
+     lateinit var rightMotor: MotorEx
+     lateinit var leftMotor: MotorEx
 
     // ------ Kinematics and Odometry Initialization ------ //
 
@@ -37,6 +39,9 @@ class TankDrive(private val hardwareMap: HardwareMap, private val rotationSuppli
         Rotation2d(rotationSupplier.get().radians),
         startingPose
     )
+
+    private var leftVelocity = 0.0
+    private var rightVelocity = 0.0
 
     /**
      * Called upon the creation of [TankDrive]
@@ -49,8 +54,7 @@ class TankDrive(private val hardwareMap: HardwareMap, private val rotationSuppli
      * Called every loop
      */
     override fun periodic() {
-        // Update tunables
-        updateConfigurables()
+        updateConfigurables().schedule()
         // Update odometry
         odometry.update(
             Rotation2d(rotationSupplier.get().radians),
@@ -73,7 +77,7 @@ class TankDrive(private val hardwareMap: HardwareMap, private val rotationSuppli
     /**
      * Set a linear velocity to a motor
      */
-    private fun setMotorVelocity(motor: MotorEx, speed: LinearVelocity) {
+    fun setMotorVelocity(motor: MotorEx, speed: LinearVelocity) {
         // Transform linear to angular velocity
         val angularVelocity = speed.toAngularVelocity(TankDriveConstants.PhysicalCharacteristics.WHEEL_RADIUS)
 
@@ -97,13 +101,13 @@ class TankDrive(private val hardwareMap: HardwareMap, private val rotationSuppli
         // Chassis speeds to wheel speeds
         val wheelSpeeds = kinematics.toWheelSpeeds(speeds)
 
+        val rightVelocity = LinearVelocity.fromMps(wheelSpeeds.rightMetersPerSecond)
         // Each side velocity
         val leftVelocity = LinearVelocity.fromMps(wheelSpeeds.leftMetersPerSecond)
-        val rightVelocity = LinearVelocity.fromMps(wheelSpeeds.rightMetersPerSecond)
 
+        setMotorVelocity(rightMotor, rightVelocity)
         // Set their respective velocities
         setMotorVelocity(leftMotor, leftVelocity)
-        setMotorVelocity(rightMotor, rightVelocity)
     }
 
     // ------ Commands ------ //
@@ -128,11 +132,11 @@ class TankDrive(private val hardwareMap: HardwareMap, private val rotationSuppli
      * Run a [ChassisSpeeds] taking into account the max velocity
      */
     fun driveCMD(forward: DoubleSupplier, turn: DoubleSupplier): Command {
-        // Taking into account the maximum chassis velocity
-        val forwardVelocity = forward.asDouble * TankDriveConstants.PhysicalCharacteristics.LINEAR_VELOCITY.mps
-        val turnVelocity = turn.asDouble * TankDriveConstants.PhysicalCharacteristics.ANGULAR_VELOCITY.radPerSec
-
         return RunCommand({
+            // Taking into account the maximum chassis velocity
+            val forwardVelocity = forward.asDouble * TankDriveConstants.PhysicalCharacteristics.LINEAR_VELOCITY.mps
+            val turnVelocity = turn.asDouble * TankDriveConstants.PhysicalCharacteristics.ANGULAR_VELOCITY.radPerSec
+
             runVelocity(
                 ChassisSpeeds(
                     forwardVelocity,
@@ -142,10 +146,10 @@ class TankDrive(private val hardwareMap: HardwareMap, private val rotationSuppli
             )
         })
             .addRequirements(this)
-            .beforeStarting(Runnable{
+            .beforeStarting(InstantCommand({
                 rightMotor.setRunMode(Motor.RunMode.VelocityControl)
                 leftMotor.setRunMode(Motor.RunMode.VelocityControl)
-            })
+            }))
     }
 
     /**
@@ -180,35 +184,88 @@ class TankDrive(private val hardwareMap: HardwareMap, private val rotationSuppli
         return { odometry.poseMeters }
     }
 
+    fun getRobotRelativeVelocity(): ChassisSpeeds {
+        leftVelocity = AngularVelocity.fromRps((leftMotor.velocity / TankDriveConstants.PhysicalCharacteristics.COUNTS_PER_REV / TankDriveConstants.PhysicalCharacteristics.GEAR_RATIO)).toLinearVelocity(
+            TankDriveConstants.PhysicalCharacteristics.WHEEL_RADIUS).mps
+        rightVelocity = AngularVelocity.fromRps(rightMotor.velocity / TankDriveConstants.PhysicalCharacteristics.COUNTS_PER_REV / TankDriveConstants.PhysicalCharacteristics.GEAR_RATIO).toLinearVelocity(
+            TankDriveConstants.PhysicalCharacteristics.WHEEL_RADIUS).mps
+
+        val speed = kinematics.toChassisSpeeds(DifferentialDriveWheelSpeeds(leftVelocity, rightVelocity))
+
+        return speed
+    }
+
+    fun logTelemetry() {
+        pTelemetry.addData("Left velocity mps", leftVelocity)
+        pTelemetry.addData("Right velocity mps", rightVelocity)
+        pTelemetry.addData("Forward velocity", getRobotRelativeVelocity().vxMetersPerSecond)
+        pTelemetry.addData("Angular velocity", getRobotRelativeVelocity().omegaRadiansPerSecond)
+        pTelemetry.addData("Odometry", getPose().get().toString())
+    }
+
     /**
      * Update Panels Configurables
      */
-    private fun updateConfigurables() {
-        rightMotor.inverted = TankDriveConstants.Configuration.rightMotorInverted
-        leftMotor.inverted = TankDriveConstants.Configuration.leftMotorInverted
+    fun updateConfigurables(): Command {
+        return RunCommand ({
+            rightMotor.inverted = TankDriveConstants.Configuration.rightMotorInverted
+            leftMotor.inverted = TankDriveConstants.Configuration.leftMotorInverted
 
-        rightMotor.setVelocityCoefficients(TankDriveConstants.Tunables.rightDriveCoefficients)
-        rightMotor.setVelocityFeedforward(TankDriveConstants.Tunables.rightDriveFeedForward)
-        leftMotor.setVelocityCoefficients(TankDriveConstants.Tunables.leftDriveCoefficients)
-        leftMotor.setVelocityFeedforward(TankDriveConstants.Tunables.leftDriveFeedForward)
+            rightMotor.setVeloCoefficients(
+                TankDriveConstants.Tunables.rightDriveCoefficients.p,
+                TankDriveConstants.Tunables.rightDriveCoefficients.i,
+                TankDriveConstants.Tunables.rightDriveCoefficients.d
+            )
+            rightMotor.setFeedforwardCoefficients(
+                TankDriveConstants.Tunables.rightDriveFeedForward.ks,
+                TankDriveConstants.Tunables.rightDriveFeedForward.kv,
+                TankDriveConstants.Tunables.rightDriveFeedForward.ka,
+            )
+            leftMotor.setVeloCoefficients(
+                TankDriveConstants.Tunables.leftDriveCoefficients.p,
+                TankDriveConstants.Tunables.leftDriveCoefficients.i,
+                TankDriveConstants.Tunables.leftDriveCoefficients.d
+            )
+            leftMotor.setFeedforwardCoefficients(
+                TankDriveConstants.Tunables.leftDriveFeedForward.ks,
+                TankDriveConstants.Tunables.leftDriveFeedForward.kv,
+                TankDriveConstants.Tunables.leftDriveFeedForward.ka
+            )
+        })
     }
 
     /**
      * Configure motors
      */
     private fun configureMotors() {
-        rightMotor = MotorEx(hardwareMap, TankDriveConstants.Identification.RIGHT_MOTOR_ID)
+        rightMotor = MotorEx(hardwareMap, TankDriveConstants.Identification.RIGHT_MOTOR_ID, 28.0, 500.0)
         rightMotor.inverted = TankDriveConstants.Configuration.rightMotorInverted
         rightMotor.setRunMode(TankDriveConstants.Configuration.runMode)
         rightMotor.setZeroPowerBehavior(TankDriveConstants.Configuration.zeroPowerBehavior)
-        rightMotor.setVelocityCoefficients(TankDriveConstants.Tunables.rightDriveCoefficients)
-        rightMotor.setVelocityFeedforward(TankDriveConstants.Tunables.rightDriveFeedForward)
+        rightMotor.setVeloCoefficients(
+            TankDriveConstants.Tunables.rightDriveCoefficients.p,
+            TankDriveConstants.Tunables.rightDriveCoefficients.i,
+            TankDriveConstants.Tunables.rightDriveCoefficients.d
+        )
+        rightMotor.setFeedforwardCoefficients(
+            TankDriveConstants.Tunables.rightDriveFeedForward.ks,
+            TankDriveConstants.Tunables.rightDriveFeedForward.kv,
+            TankDriveConstants.Tunables.rightDriveFeedForward.ka,
+        )
 
-        leftMotor = MotorEx(hardwareMap, TankDriveConstants.Identification.LEFT_MOTOR_ID)
+        leftMotor = MotorEx(hardwareMap, TankDriveConstants.Identification.LEFT_MOTOR_ID, 28.0, 500.0)
         leftMotor.inverted = TankDriveConstants.Configuration.leftMotorInverted
         leftMotor.setRunMode(TankDriveConstants.Configuration.runMode)
         leftMotor.setZeroPowerBehavior(TankDriveConstants.Configuration.zeroPowerBehavior)
-        leftMotor.setVelocityCoefficients(TankDriveConstants.Tunables.leftDriveCoefficients)
-        leftMotor.setVelocityFeedforward(TankDriveConstants.Tunables.leftDriveFeedForward)
+        leftMotor.setVeloCoefficients(
+            TankDriveConstants.Tunables.leftDriveCoefficients.p,
+            TankDriveConstants.Tunables.leftDriveCoefficients.i,
+            TankDriveConstants.Tunables.leftDriveCoefficients.d
+        )
+        leftMotor.setFeedforwardCoefficients(
+            TankDriveConstants.Tunables.leftDriveFeedForward.ks,
+            TankDriveConstants.Tunables.leftDriveFeedForward.kv,
+            TankDriveConstants.Tunables.leftDriveFeedForward.ka
+        )
     }
 }

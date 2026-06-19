@@ -30,7 +30,7 @@ class Intake(private val hardwareMap: HardwareMap) {
     }
 
     private fun configureMotors() {
-        motor.inverted = IntakeConstants.Configuration.motorInverted
+        motor.inverted = IntakeConstants.Configuration.inverted
         motor.setZeroPowerBehavior(IntakeConstants.Configuration.zeroPowerBehavior)
         motor.setRunMode(IntakeConstants.Configuration.runMode)
     }

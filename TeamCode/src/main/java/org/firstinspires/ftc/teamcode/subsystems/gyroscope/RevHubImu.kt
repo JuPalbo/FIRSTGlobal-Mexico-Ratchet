@@ -3,7 +3,7 @@
 package org.firstinspires.ftc.teamcode.subsystems.gyroscope
 
 import androidx.core.util.Supplier
-import com.qualcomm.hardware.bosch.BNO055IMU
+import org.firstinspires.ftc.teamcode.utils.constants.RobotConstants.Telemetry.pTelemetry
 import com.qualcomm.robotcore.hardware.HardwareMap
 import com.qualcomm.robotcore.hardware.IMU
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit
@@ -18,9 +18,11 @@ class RevHubImu(private val hardwareMap: HardwareMap) {
     }
 
     fun getYaw(): Supplier<Angle> {
-        val yawRadians = imu.robotYawPitchRollAngles.getYaw(AngleUnit.RADIANS)
+        return { Angle.fromRadians(imu.robotYawPitchRollAngles.getYaw(AngleUnit.RADIANS)) }
+    }
 
-        return { Angle.fromRadians(yawRadians) }
+    fun logTelemetry() {
+        pTelemetry.addData("Angle", getYaw().get().radians)
     }
 
     private fun imuConfig() {

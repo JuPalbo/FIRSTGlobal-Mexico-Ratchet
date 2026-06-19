@@ -10,7 +10,7 @@ class RevHubImuConstants {
 
     object OrientationRobot {
         private val logoFacingDirection = RevHubOrientationOnRobot.LogoFacingDirection.UP
-        private val usbFacingDirection = RevHubOrientationOnRobot.UsbFacingDirection.BACKWARD
+        private val usbFacingDirection = RevHubOrientationOnRobot.UsbFacingDirection.FORWARD
 
         val revHubOrientationRobot = RevHubOrientationOnRobot(
             logoFacingDirection, usbFacingDirection

@@ -21,8 +21,7 @@ object TankDriveConstants {
         const val GEAR_RATIO = 12.0
         // Real value
         const val COUNTS_PER_REV = 28.0
-        // TODO Measure the distance between the sets of wheels
-        val TRACK_WIDTH = Distance.fromMeters(1.0)
+        val TRACK_WIDTH = Distance.fromMeters((39.1 / 100.0).minus(0.05))
         // Real value
         val WHEEL_RADIUS = Distance.fromInches((3.0 + (5.0/8.0)) / 2)
         // Real value
@@ -31,8 +30,9 @@ object TankDriveConstants {
         val MIN_MOTOR_VELOCITY = AngularVelocity.fromRpm(MAX_MOTOR_VELOCITY.rpm.unaryMinus())
         // Real value
         val LINEAR_VELOCITY = LinearVelocity(MAX_MOTOR_VELOCITY.radPerSec * WHEEL_RADIUS.meters)
+            .minus(LinearVelocity.fromMps(0.1))
         // Real value
-        val ANGULAR_VELOCITY = AngularVelocity(LINEAR_VELOCITY.mps / WHEEL_RADIUS.meters)
+        val ANGULAR_VELOCITY = AngularVelocity.fromRadPerSec(LINEAR_VELOCITY.mps / WHEEL_RADIUS.meters)
     }
 
     @Configurable
@@ -42,7 +42,7 @@ object TankDriveConstants {
         @JvmField
         var leftDriveFeedForward = SimpleMotorFeedforward(0.0, 0.1, 0.0)
         @JvmField
-        var rightDriveCoefficients = PIDCoefficients(0.1, 0.0, 0.0)
+        var rightDriveCoefficients = PIDCoefficients(0.05, 0.0, 0.0)
         @JvmField
         var rightDriveFeedForward = SimpleMotorFeedforward(0.0, 0.1, 0.0)
     }
@@ -50,11 +50,17 @@ object TankDriveConstants {
     @Configurable
     object Configuration {
         @JvmField
-        val leftMotorInverted = false
+        var leftMotorInverted = true
         @JvmField
-        val rightMotorInverted = true
+        var rightMotorInverted = false
 
         val runMode = Motor.RunMode.VelocityControl
-        val zeroPowerBehavior = Motor.ZeroPowerBehavior.BRAKE
+        val zeroPowerBehavior = Motor.ZeroPowerBehavior.FLOAT
+    }
+
+    object Control {
+        //This value get multiplied t
+        const val TURN_MULTIPLIER = -0.5
+        const val FORWARD_MULTIPLIER = 0.95
     }
 }

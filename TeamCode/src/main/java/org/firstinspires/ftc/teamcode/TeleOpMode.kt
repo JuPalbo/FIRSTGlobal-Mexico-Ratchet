@@ -8,14 +8,14 @@ import com.seattlesolvers.solverslib.hardware.RevIMU
 import org.firstinspires.ftc.ftccommon.internal.manualcontrol.parameters.ImuParameters
 import org.firstinspires.ftc.teamcode.utils.Alliance
 
-open class TeleOpMode(val alliance: Alliance): CommandOpMode() {
+open class TeleOpMode(private val alliance: Alliance): CommandOpMode() {
     lateinit var controller: GamepadEx
     lateinit var robot: Robot
 
     override fun initialize() {
         super.reset()
         controller = GamepadEx(gamepad1)
-        robot = Robot(alliance, hardwareMap, controller)
+        robot = Robot(alliance, hardwareMap, telemetry ,controller)
         robot.initTeleOp()
     }
 

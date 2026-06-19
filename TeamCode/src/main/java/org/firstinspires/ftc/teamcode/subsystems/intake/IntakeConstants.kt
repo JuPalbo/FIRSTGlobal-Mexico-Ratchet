@@ -12,7 +12,7 @@ object IntakeConstants {
     @Configurable
     object Configuration {
         @JvmField
-        val motorInverted = false
+        var inverted = false
 
         val zeroPowerBehavior = Motor.ZeroPowerBehavior.FLOAT
 
