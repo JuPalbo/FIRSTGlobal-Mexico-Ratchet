@@ -40,9 +40,16 @@ import kotlin.collections.mapOf
 
 class Robot(private val alliance: Alliance, private val hardwareMap: HardwareMap, private val telemetry: Telemetry, private val controller: GamepadEx): Robot() {
 
+    enum class RingStages(val firstJPose: Double, val secondJPose: Angle) {
+        BOTTOM(0.0, Angle.fromDegrees(0.0)), MIDDLE(0.0, Angle.fromDegrees(0.0)), TOP(0.0, Angle.fromDegrees(0.0))
+    }
+
     /* Declare your subsystems here */
     private lateinit var imu: RevHubImu
     lateinit var drive: TankDrive
+//    lateinit var joint: Joint
+//
+//    lateinit var claw: PositionServo
 
     /* Call the subsystemInitialization method, done in class init */
     init {
@@ -53,6 +60,8 @@ class Robot(private val alliance: Alliance, private val hardwareMap: HardwareMap
     fun subsystemInitialization() {
         imu = RevHubImu(hardwareMap)
         drive = TankDrive(hardwareMap, imu.getYaw(), Pose2d())
+//        joint = Joint(hardwareMap)
+//        claw = PositionServo(hardwareMap, Optional.of("clawServo"), Optional.of(false))
     }
 
     /* Initialize your teleop controller commands here, set Chassis alliance */
@@ -61,15 +70,30 @@ class Robot(private val alliance: Alliance, private val hardwareMap: HardwareMap
             { controller.leftY * TankDriveConstants.Control.FORWARD_MULTIPLIER },
             { controller.rightX * TankDriveConstants.Control.TURN_MULTIPLIER }
         )
+
+        // TODO Uncomment commands
+//        controller.y()
+//            .onTrue(goToStageCMD(RingStages.TOP))
+//
+//        controller.b()
+//            .onTrue(goToStageCMD(RingStages.MIDDLE))
+//
+//        controller.a()
+//            .onTrue(goToStageCMD(RingStages.BOTTOM))
+//
+//        controller.rightBumper()
+//            .onTrue(openClawCMD())
+//            .onFalse(closeClawCMD())
     }
 
     /* Initialize your auto commands here, set chassis alliance and starting pose */
     fun initAuto(startingPose: Pose2d) {
-        drive.setPose(startingPose)
+
     }
 
     override fun run() {
-        CommandScheduler.getInstance().run()
+//        CommandScheduler.getInstance().run()
+        drive.logTelemetry()
         pTelemetry.update(telemetry)
     }
 
@@ -78,5 +102,23 @@ class Robot(private val alliance: Alliance, private val hardwareMap: HardwareMap
 
     fun driveCMD(forwardVelocity: LinearVelocity, angularVelocity: LinearVelocity): Command {
         return drive.driveCMD({ forwardVelocity.mps }, { angularVelocity.mps })
+    }
+
+    // TODO Uncomment commands
+    fun goToStageCMD(stage: RingStages): Command {
+        return SequentialCommandGroup(
+//            secondJoint.setPositionCMD(stage.secondJPose),
+//            WaitCommand(800),
+//            joint.setAngleCMD(stage.firstJPose)
+        )
+    }
+
+    // TODO Change return type to command
+    fun openClawCMD(): Unit {
+        //return claw.openClawCMD()
+    }
+
+    fun closeClawCMD(): Unit {
+        //return claw.closeClawCMD()
     }
 }

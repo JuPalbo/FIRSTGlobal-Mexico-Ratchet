@@ -4,19 +4,13 @@ import com.seattlesolvers.solverslib.command.Command
 import com.seattlesolvers.solverslib.command.ParallelCommandGroup
 import org.firstinspires.ftc.teamcode.utils.Angle
 
-class StandardClaw(private val rightServo: PositionServo, private val leftServo: PositionServo) {
+class StandardClaw(private val servo: PositionServo) {
 
     fun openClawCMD(): Command {
-        return ParallelCommandGroup(
-            leftServo.setPositionCMD(Angle.fromDegrees(45.0)),
-            rightServo.setPositionCMD(Angle.fromDegrees(45.0))
-        )
+        return servo.setPositionCMD(Angle.fromDegrees(45.0))
     }
 
     fun closeClawCMD(): Command {
-        return ParallelCommandGroup(
-            leftServo.setPositionCMD(Angle.fromDegrees(0.0)),
-            rightServo.setPositionCMD(Angle.fromDegrees(0.0))
-        )
+        return servo.setPositionCMD(Angle.fromDegrees(0.0))
     }
 }

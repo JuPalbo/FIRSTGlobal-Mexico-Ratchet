@@ -14,9 +14,9 @@ object Trajectories {
     val FIRST_SAMPLE = generateTrajectory(
         listOf(
             Pose2d(0.0, 0.0, Rotation2d(0.0)),
-            Pose2d(0.84, 0.0, Rotation2d(-90.0)),
-            Pose2d(0.84, 0.1, Rotation2d(-90.0))
-        ), TrajectoryConfig(1.0, 0.5)
+            Pose2d(0.05, 0.0, Rotation2d(0.0)),
+            Pose2d(0.05, 0.0, Rotation2d(-90.0))
+        ), TrajectoryConfig(2.0, 0.5)
     )
 
     fun scoreTraj(forwardDistance: Distance): Trajectory {

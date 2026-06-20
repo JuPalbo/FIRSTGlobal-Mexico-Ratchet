@@ -55,6 +55,7 @@ class TankDrive(private val hardwareMap: HardwareMap, private val rotationSuppli
      */
     override fun periodic() {
         //updateConfigurables().schedule()
+        getRobotRelativeVelocity()
         // Update odometry
         odometry.update(
             Rotation2d(rotationSupplier.get().radians),
@@ -97,7 +98,7 @@ class TankDrive(private val hardwareMap: HardwareMap, private val rotationSuppli
     /**
      * Set a [ChassisSpeeds] to our chassis
      */
-    private fun runVelocity(speeds: ChassisSpeeds) {
+    fun runVelocity(speeds: ChassisSpeeds) {
         // Chassis speeds to wheel speeds
         val wheelSpeeds = kinematics.toWheelSpeeds(speeds)
 
@@ -209,6 +210,8 @@ class TankDrive(private val hardwareMap: HardwareMap, private val rotationSuppli
     fun logTelemetry() {
         pTelemetry.addData("Left distance", getEncoderDistance(leftMotor).meters)
         pTelemetry.addData("Right distance", getEncoderDistance(rightMotor).meters)
+        pTelemetry.addData("Left Velo", leftVelocity)
+        pTelemetry.addData("Right Velo", rightVelocity)
         pTelemetry.addData("Odometry", getPose().get().toString())
     }
 

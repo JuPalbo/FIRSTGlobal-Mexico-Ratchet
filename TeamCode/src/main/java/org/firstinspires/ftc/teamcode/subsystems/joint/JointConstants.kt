@@ -11,6 +11,7 @@ object JointConstants {
 
     object Identification {
         const val JOINT_MOTOR_ID = "jointMotor"
+        const val JOINT_FOLLOWER_ID = "jointFMotor"
     }
 
     @Configurable

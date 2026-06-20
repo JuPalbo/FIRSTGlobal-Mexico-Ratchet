@@ -15,6 +15,8 @@ class Joint(private val hardwareMap: HardwareMap): SubsystemBase() {
 
     private lateinit var jointMotor: DcMotorEx
 
+    private lateinit var jointFollowerMotor: DcMotorEx
+
     private val controller: PIDFController = PIDFController(JointConstants.Tunables.pidfCoefficients)
 
     init {
@@ -25,6 +27,7 @@ class Joint(private val hardwareMap: HardwareMap): SubsystemBase() {
         updateTunables().schedule()
         val power = controller.calculate(jointMotor.currentPosition.toDouble(), targetAngle)
         jointMotor.power = power
+        jointFollowerMotor.power = power
     }
 
     private fun setAngle(ticks: Double) {
@@ -44,7 +47,8 @@ class Joint(private val hardwareMap: HardwareMap): SubsystemBase() {
     }
 
     fun logTelemetry() {
-        pTelemetry.addData("Arm ticks", jointMotor.currentPosition)
+        pTelemetry.addData("Lead Arm ticks", jointMotor.currentPosition)
+        pTelemetry.addData("Follower Arm ticks", jointFollowerMotor.currentPosition)
     }
 
     private fun updateTunables(): Command {
@@ -65,5 +69,11 @@ class Joint(private val hardwareMap: HardwareMap): SubsystemBase() {
         jointMotor.direction = JointConstants.Configuration.direction
         jointMotor.zeroPowerBehavior = JointConstants.Configuration.zeroPowerBehavior
         jointMotor.power = 0.0
+
+        jointFollowerMotor = hardwareMap.get(DcMotorEx::class.java, JointConstants.Identification.JOINT_FOLLOWER_ID)
+        jointFollowerMotor.mode = JointConstants.Configuration.runMode
+        jointFollowerMotor.direction = JointConstants.Configuration.direction
+        jointFollowerMotor.zeroPowerBehavior = JointConstants.Configuration.zeroPowerBehavior
+        jointFollowerMotor.power = 0.0
     }
 }

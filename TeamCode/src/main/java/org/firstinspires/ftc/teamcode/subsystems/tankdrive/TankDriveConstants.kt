@@ -18,7 +18,7 @@ object TankDriveConstants {
 
     object PhysicalCharacteristics {
         // Real value
-        const val GEAR_RATIO = 12.0
+        const val GEAR_RATIO = 20.0
         // Real value
         const val COUNTS_PER_REV = 28.0
         val TRACK_WIDTH = Distance.fromMeters((39.1 / 100.0).minus(0.05))
