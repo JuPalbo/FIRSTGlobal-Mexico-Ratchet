@@ -18,11 +18,11 @@ class RevHubImu(private val hardwareMap: HardwareMap) {
     }
 
     fun getYaw(): Supplier<Angle> {
-        return { Angle.fromRadians(imu.robotYawPitchRollAngles.getYaw(AngleUnit.RADIANS)) }
+        return { Angle.fromRadians(imu.robotYawPitchRollAngles.getYaw(AngleUnit.DEGREES)) }
     }
 
     fun logTelemetry() {
-        pTelemetry.addData("Angle", getYaw().get().radians)
+        pTelemetry.addData("Angle", getYaw().get().degrees)
     }
 
     private fun imuConfig() {

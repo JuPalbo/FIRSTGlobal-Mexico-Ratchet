@@ -1,8 +1,8 @@
-package org.firstinspires.ftc.teamcode.opmodes
+package org.firstinspires.ftc.teamcode.opmodes.teleop
 
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp
 import org.firstinspires.ftc.teamcode.TeleOpMode
-import org.firstinspires.ftc.teamcode.utils.Alliance.BLUE
+import org.firstinspires.ftc.teamcode.utils.Alliance
 
 @TeleOp(name = "Blue TeleOp", group = "TeleOp")
-class TeleOpBlue(): TeleOpMode(BLUE)
+class TeleOpBlue(): TeleOpMode(Alliance.BLUE)

@@ -54,7 +54,7 @@ class TankDrive(private val hardwareMap: HardwareMap, private val rotationSuppli
      * Called every loop
      */
     override fun periodic() {
-        updateConfigurables().schedule()
+        //updateConfigurables().schedule()
         // Update odometry
         odometry.update(
             Rotation2d(rotationSupplier.get().radians),
@@ -152,6 +152,17 @@ class TankDrive(private val hardwareMap: HardwareMap, private val rotationSuppli
             }))
     }
 
+    fun driveCMD(speeds: ChassisSpeeds): Command {
+        return RunCommand({
+            runVelocity(speeds)
+        })
+            .addRequirements(this)
+            .beforeStarting(InstantCommand({
+                rightMotor.setRunMode(Motor.RunMode.VelocityControl)
+                leftMotor.setRunMode(Motor.RunMode.VelocityControl)
+            }))
+    }
+
     /**
      * Reset the [odometry] with a given [Pose2d]
      */
@@ -196,10 +207,8 @@ class TankDrive(private val hardwareMap: HardwareMap, private val rotationSuppli
     }
 
     fun logTelemetry() {
-        pTelemetry.addData("Left velocity mps", leftVelocity)
-        pTelemetry.addData("Right velocity mps", rightVelocity)
-        pTelemetry.addData("Forward velocity", getRobotRelativeVelocity().vxMetersPerSecond)
-        pTelemetry.addData("Angular velocity", getRobotRelativeVelocity().omegaRadiansPerSecond)
+        pTelemetry.addData("Left distance", getEncoderDistance(leftMotor).meters)
+        pTelemetry.addData("Right distance", getEncoderDistance(rightMotor).meters)
         pTelemetry.addData("Odometry", getPose().get().toString())
     }
 
@@ -252,6 +261,7 @@ class TankDrive(private val hardwareMap: HardwareMap, private val rotationSuppli
             TankDriveConstants.Tunables.rightDriveFeedForward.kv,
             TankDriveConstants.Tunables.rightDriveFeedForward.ka,
         )
+        rightMotor.encoder.reset()
 
         leftMotor = MotorEx(hardwareMap, TankDriveConstants.Identification.LEFT_MOTOR_ID, 28.0, 500.0)
         leftMotor.inverted = TankDriveConstants.Configuration.leftMotorInverted
@@ -267,5 +277,6 @@ class TankDrive(private val hardwareMap: HardwareMap, private val rotationSuppli
             TankDriveConstants.Tunables.leftDriveFeedForward.kv,
             TankDriveConstants.Tunables.leftDriveFeedForward.ka
         )
+        leftMotor.encoder.reset()
     }
 }

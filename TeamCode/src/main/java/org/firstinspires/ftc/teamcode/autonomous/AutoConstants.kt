@@ -8,8 +8,8 @@ object AutoConstants {
     @Configurable
     object Tunables {
         @JvmField
-        var driveCoefficients = PIDFCoefficients(0.5, 0.0, 0.0, 0.0)
+        var b = 2.0
         @JvmField
-        var turnCoefficients = PIDFCoefficients(0.5, 0.0, 0.0, 0.0)
+        var zeta = 0.7
     }
 }
