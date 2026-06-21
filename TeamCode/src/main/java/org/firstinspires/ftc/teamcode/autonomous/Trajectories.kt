@@ -9,22 +9,12 @@ import org.firstinspires.ftc.teamcode.utils.Distance
 import org.firstinspires.ftc.teamcode.utils.extensions.generateTrajectory
 
 object Trajectories {
-    val scoreRange: ClosedFloatingPointRange<Double> = 0.64..0.86
 
-    val FIRST_SAMPLE = generateTrajectory(
+    val FIRST_TRAJECTORY = generateTrajectory(
         listOf(
             Pose2d(0.0, 0.0, Rotation2d(0.0)),
             Pose2d(0.05, 0.0, Rotation2d(0.0)),
             Pose2d(0.05, 0.0, Rotation2d(-90.0))
         ), TrajectoryConfig(2.0, 0.5)
     )
-
-    fun scoreTraj(forwardDistance: Distance): Trajectory {
-        return generateTrajectory(
-            listOf(
-                Pose2d(forwardDistance.meters, scoreRange.start, Rotation2d(-90.0))
-            ),
-            TrajectoryConfig(1.0, 0.5)
-        )
-    }
 }

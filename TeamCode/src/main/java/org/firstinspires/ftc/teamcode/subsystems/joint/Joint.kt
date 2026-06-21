@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.subsystems.joint
 
 import com.qualcomm.robotcore.hardware.DcMotorEx
+import com.qualcomm.robotcore.hardware.DcMotorSimple
 import com.qualcomm.robotcore.hardware.HardwareMap
 import com.seattlesolvers.solverslib.command.Command
 import com.seattlesolvers.solverslib.command.InstantCommand
@@ -15,9 +16,9 @@ class Joint(private val hardwareMap: HardwareMap): SubsystemBase() {
 
     private lateinit var jointMotor: DcMotorEx
 
-    private lateinit var jointFollowerMotor: DcMotorEx
-
     private val controller: PIDFController = PIDFController(JointConstants.Tunables.pidfCoefficients)
+
+    private var velocityMultiplier = 0.0
 
     init {
         configureMotor()
@@ -26,11 +27,11 @@ class Joint(private val hardwareMap: HardwareMap): SubsystemBase() {
     override fun periodic() {
         updateTunables().schedule()
         val power = controller.calculate(jointMotor.currentPosition.toDouble(), targetAngle)
-        jointMotor.power = power
-        jointFollowerMotor.power = power
+        jointMotor.power = power * velocityMultiplier
     }
 
-    private fun setAngle(ticks: Double) {
+    private fun setAngle(ticks: Double, multiplier: Double) {
+        velocityMultiplier = multiplier
         targetAngle = ticks
     }
 
@@ -39,7 +40,11 @@ class Joint(private val hardwareMap: HardwareMap): SubsystemBase() {
     }
 
     fun setAngleCMD(ticks: Double): Command {
-        return InstantCommand({setAngle(ticks) }, this)
+        return InstantCommand({setAngle(ticks, 1.0) }, this)
+    }
+
+    fun setAngleWithVelocityMultiplierCMD(ticks: Double, multiplier: Double): Command {
+        return InstantCommand({setAngle(ticks, multiplier) }, this)
     }
 
     fun modifyAngleCMD(ticks: Double): Command {
@@ -48,7 +53,6 @@ class Joint(private val hardwareMap: HardwareMap): SubsystemBase() {
 
     fun logTelemetry() {
         pTelemetry.addData("Lead Arm ticks", jointMotor.currentPosition)
-        pTelemetry.addData("Follower Arm ticks", jointFollowerMotor.currentPosition)
     }
 
     private fun updateTunables(): Command {
@@ -69,11 +73,5 @@ class Joint(private val hardwareMap: HardwareMap): SubsystemBase() {
         jointMotor.direction = JointConstants.Configuration.direction
         jointMotor.zeroPowerBehavior = JointConstants.Configuration.zeroPowerBehavior
         jointMotor.power = 0.0
-
-        jointFollowerMotor = hardwareMap.get(DcMotorEx::class.java, JointConstants.Identification.JOINT_FOLLOWER_ID)
-        jointFollowerMotor.mode = JointConstants.Configuration.runMode
-        jointFollowerMotor.direction = JointConstants.Configuration.direction
-        jointFollowerMotor.zeroPowerBehavior = JointConstants.Configuration.zeroPowerBehavior
-        jointFollowerMotor.power = 0.0
     }
 }

@@ -13,6 +13,7 @@ open class TeleOpMode(private val alliance: Alliance): CommandOpMode() {
         controller = GamepadEx(gamepad1)
         robot = Robot(alliance, hardwareMap, telemetry ,controller)
         robot.initTeleOp()
+        robot.initialCMD().schedule()
     }
 
     override fun run() {

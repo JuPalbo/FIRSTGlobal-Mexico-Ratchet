@@ -18,7 +18,6 @@ class PositionServo(private val hardwareMap: HardwareMap, private val servoId: O
 
     init {
         configureServo()
-        setPosition(Angle.fromDegrees(0.0))
     }
 
     private fun setPosition(angle: Angle) {
